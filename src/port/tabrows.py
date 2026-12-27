@@ -75,7 +75,7 @@ DROPPED = {0x4EFABB6A, 0xDB978DFC, 0x3D69EFD6, 0x10F5829C, 0x0FDCBE8C, 0x57A7FFE
 
 NEXT = " Applies the next time you start the game."
 # The new rows: (slot, key, title, description, section, row priority, max or 0 for on/off). The slot numbers the
-# OWNTOG_TITLE_n / OWNTOG_VAL_n defines and the value slot. 48, 57 and 59 to 63 are free. Order inside a section: priority, high first.
+# OWNTOG_TITLE_n / OWNTOG_VAL_n defines and the value slot. 48, 57 and 60 to 63 are free. Order inside a section: priority, high first.
 ROWS = [
     (23, "vip_frame_rate", "Frame Rate",
      "0 = 30 FPS (the game), 1 = 60 FPS, 2 = 40 FPS (needs 120 Hz)." + NEXT, "performance", 0x3E8, 2),
@@ -169,6 +169,9 @@ ROWS = [
     (47, "vip_time_of_day", "Time of Day",
      "1-23 sets the clock to that hour of the same day at once, during a mission too. An earlier hour turns the clock "
      "back. Time keeps running, and saves keep the new time. 0 = leave the clock alone.", "weather", 0x3EA, 23),
+    (59, "vip_japanese", "Japanese",
+     "Makes Japanese available in the game's language settings when its language assets are installed." + NEXT,
+     "system", 0x3CF, 0),
 ]
 
 # Rows that show a name instead of their number: the row's key -> the game's option list the row uses and the names, option 0 up. The list is
@@ -205,6 +208,7 @@ NEEDS = {
     "vip_skip_logos": "g5", "vip_close_game_fix": "gX", "vip_rp_vibration": "gRPV", "vip_allow_recording": "gAR",
     "vip_store_notice": "gSN", "vip_hidden_settings": "g_names",
     "vip_update_check": "",
+    "vip_japanese": "HAS_JAPANESE",
 }
 
 

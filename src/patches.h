@@ -10,6 +10,10 @@
 #include "data_clothes.h"
 #include "data_cash.h"
 
+#ifndef HAS_JAPANESE
+#define HAS_JAPANESE 0
+#endif
+
 struct pgroup { const char *name; int def; int n; const struct pline *l; };
 #define N_LINES(l) (int)(sizeof l / sizeof l[0])
 #define LINES(l) N_LINES(l), l
@@ -83,6 +87,7 @@ static const struct pgroup GROUPS[] = {
   {"Ultrawide 21:9", 0, LINES(gW21)},
   {"Ultrawide 32:9", 0, LINES(gW32)},
   {"FOV", 1, LINES(gV)},
+  {"Japanese", 0, PAYLOAD_DATA(HAS_JAPANESE)},
 };
 
 /* 1 = this version of the game has it: its lines, or the payload's data work */

@@ -348,4 +348,8 @@ static const uint32_t g_names_ptrs[] = {
 #define OWNTOG_VAL_56 0xE80AEE0u
 #define OWNTOG_TITLE_58 0xE80B380u
 #define OWNTOG_VAL_58 0xE80AEE8u
+#define OWNTOG_TITLE_59 0xE80BAB0u
+#define OWNTOG_VAL_59 0xE80AEECu
+#define NO_ROW_vip_japanese 1
+
 #endif

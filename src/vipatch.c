@@ -205,6 +205,40 @@ static int fov_read(int *tp, int *fp) {
 }
 static int g_cave, g_game, g_mem_t, g_mem_p;   /* g_mem = last value written to the game (0 = none) */
 static pid_t g_pid; static uint64_t g_base;
+
+#if HAS_JAPANESE
+static int japanese_apply(void) {
+    const uint32_t japanese = 0x8CC421EBu;
+    uint32_t slots, confirm_slots;
+    uint64_t table, confirm_table;
+    if (phys_rw(g_base + LANGUAGE_COUNT, &slots, sizeof slots, 0) ||
+        phys_rw(g_base + LANGUAGE_TABLE, &table, sizeof table, 0) ||
+        !table || !slots || slots > 4096 || (slots & (slots - 1))) return 0;
+
+    /* The game uses an open-addressed table with 0xC0-byte entries. */
+    uint32_t slot = japanese & (slots - 1);
+    for (uint32_t i = 0; i < slots; i++, slot = (slot + 1) & (slots - 1)) {
+        uint64_t row = table + (uint64_t)slot * 0xc0;
+        uint32_t key;
+        if (phys_rw(row, &key, sizeof key, 0) || !key) return 0;
+        if (key != japanese) continue;
+        uint8_t flags;
+        if (phys_rw(row + 0xb8, &flags, sizeof flags, 0) ||
+            phys_rw(g_base + LANGUAGE_TABLE, &confirm_table, sizeof confirm_table, 0) ||
+            phys_rw(g_base + LANGUAGE_COUNT, &confirm_slots, sizeof confirm_slots, 0) ||
+            confirm_table != table || confirm_slots != slots ||
+            phys_rw(row, &key, sizeof key, 0) || key != japanese || !(flags & 2u)) return 0;
+        uint8_t want = flags | 1u;
+        uint8_t actual = flags;
+        if (want != flags &&
+            (phys_rw(row + 0xb8, &want, sizeof want, 1) ||
+             phys_rw(row + 0xb8, &actual, sizeof actual, 0) || actual != want)) return 0;
+        lg("Japanese: enabled (locale flags %02x)", (unsigned)actual);
+        return 1;
+    }
+    return 0;
+}
+#endif
 /* HAS_DATA_LOOK (data_code.h of a version): a place without original bytes is written only when it holds what it should.
    Elsewhere this is always 1 and costs nothing. */
 #if HAS_DATA_LOOK
@@ -1264,6 +1298,9 @@ static const struct orow OROWS[] = {
       { "Menu music off", "Menu music radio" }, OR_MENU, mm_get, mm_set },
     { OWNTOG_TITLE_41, OWNTOG_VAL_41, "vip_hidden_settings", "Unlock hidden settings", { "Unlock hidden settings" }, NULL, NULL, NULL },
     { OWNTOG_TITLE_53, OWNTOG_VAL_53, "vip_update_check", "Update check", { "Update check" }, NULL, up_get, up_set },
+#if HAS_JAPANESE
+    { OWNTOG_TITLE_59, OWNTOG_VAL_59, "vip_japanese", "Japanese", { "Japanese" }, NULL, NULL, NULL },
+#endif
 };
 #define NOR (int)(sizeof OROWS / sizeof OROWS[0])
 static int g_or_last[NOR];                     /* value shown at the last tick; -1 = not seen yet (reset per game) */
@@ -1606,6 +1643,10 @@ static void game_loop(pid_t pid, uint64_t base, const struct pgroup *fovg) {
     int64_t cave_at = 0;
     const int steering = cfg_index("Smooth steering");
     int steering_seen = 0;
+#if HAS_JAPANESE
+    const int japanese = cfg_index("Japanese");
+    int japanese_pending = japanese >= 0 && g_on[japanese];
+#endif
     g_pid = pid; g_base = base; g_game = 1; g_cave = 0; g_mem_t = g_mem_p = 0; memset(g_tog_last, 0xff, sizeof g_tog_last); memset(g_or_last, 0xff, sizeof g_or_last); g_tpfov_last = g_tpfov_file = -1; g_uw_last = -1; g_dm = g_dm_row = -1; nc_new_game(); g_hz_state = 0; g_hz_nre = 0; g_fc_init = 0; g_gy_init = 0;
     g_gyr_last = -1; g_fpfov_last = -1;                   /* new game: the rows start empty, put the saved values back */
     radio_new_game();
@@ -1617,6 +1658,9 @@ static void game_loop(pid_t pid, uint64_t base, const struct pgroup *fovg) {
     for (;;) {
         int64_t t0 = now_ms();
         if (find_gta() != g_pid || proc_cr3(g_pid) != g_cr3) break;
+#if HAS_JAPANESE
+        if (japanese_pending) japanese_pending = !japanese_apply();
+#endif
         if (fovg && t0 >= cave_at) {
             cave_at = t0 + 5000;
             int c = group_state(g_base, fovg) == S_DONE;

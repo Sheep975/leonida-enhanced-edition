@@ -3,6 +3,11 @@
 #define LEONIDA_DATA_CODE_H
 #include "shared.h"
 
+#define HAS_JAPANESE 1
+/* Locale lookup at 0x1E79F60 and validator at 0x3F3FD1C. */
+#define LANGUAGE_COUNT 0xC2F0BD8u
+#define LANGUAGE_TABLE 0xC2F0BE0u
+
 #define UW_CAVE            0x8ECA220u
 #define FOV_S              0xE6E3F80u   /* u32 percent, third person (0 = not set) */
 #define FOV_SFP            0xE6E3F88u   /* u32 percent, first person */
